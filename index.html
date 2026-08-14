@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>EcoPack - Empaques Sostenibles</title>
+  <style>
+    /* — Reset básico — */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    img { max-width: 100%; height: auto; display: block; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      color: #2d3748;
+      line-height: 1.6;
+      background: #f0fff4; /* Fondo verde muy claro adaptado al tema */
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* — Contenedor — */
+    .contenedor {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 1rem;
+    }
+    @media (min-width: 768px) {
+      .contenedor { padding: 0 2rem; }
+    }
+
+    /* — Cabecera — */
+    .cabecera {
+      background: #ffffff;
+      border-bottom: 2px solid #c6f6d5;
+      padding: 1rem 0;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .cabecera-interior {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      align-items: flex-start;
+    }
+
+    /* [Parte 3]: Modificar los colores del menú para la empresa ficticia (EcoPack) */
+    .logo {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #2f855a; /* Verde corporativo */
+      text-decoration: none;
+    }
+
+    /* Desktop nav */
+    .nav {
+      display: none; /* [Parte 2]: Mantiene lógica de mostrar en escritorio por media query */
+      flex-wrap: wrap;
+      gap: 0.25rem;
+      align-items: center;
+    }
+    .nav a {
+      padding: 0.5rem 0.75rem;
+      text-decoration: none;
+      color: #4a5568;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      font-weight: 500;
+      transition: background 0.2s, color 0.2s;
+    }
+    .nav a:hover { background: #e2e8f0; color: #2f855a; }
+
+    /* [Parte 2]: Submenú responsive sin JS */
+    .dropdown {
+      position: relative;
+    }
+    .submenu {
+      display: none;
+      flex-direction: column;
+      background: #ffffff;
+      min-width: 180px;
+      border-radius: 6px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+      z-index: 200;
+    }
+    .submenu a {
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid #edf2f7;
+    }
+    .submenu a:last-child {
+      border-bottom: none;
+    }
+    
+    /* Mostrar submenú al hacer hover */
+    .dropdown:hover .submenu {
+      display: flex;
+    }
+
+    /* [Parte 1 y 2]: Ocultar el checkbox y construir icono hamburguesa */
+    .toggle-menu-input { display: none; } /* Ocultar checkbox */
+    
+    .hamburguesa {
+      display: inline-flex;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+      width: 44px;
+      height: 44px;
+      justify-content: center;
+      align-items: center;
+      border-radius: 8px;
+      transition: background 0.12s;
+    }
+    .hamburguesa:hover { background: rgba(47, 133, 90, 0.1); }
+    
+    /* Líneas (span) de la hamburguesa */
+    .hamburguesa span {
+      display: block;
+      width: 24px;
+      height: 3px;
+      background: #2f855a;
+      border-radius: 3px;
+      transition: transform 0.3s ease, opacity 0.3s ease, background-color 0.3s ease;
+    }
+
+    /* [Parte 2]: Ocultar inicialmente el menú en móvil */
+    .nav-mobile {
+      display: none;
+      flex-direction: column;
+      gap: 0.5rem;
+      padding: 1rem;
+      background: #ffffff;
+      border-radius: 10px;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+      margin-top: 0.5rem;
+      width: 100%;
+    }
+    .nav-mobile a {
+      text-decoration: none;
+      color: #2d3748;
+      padding: 0.75rem;
+      border-radius: 8px;
+      font-weight: 500;
+      transition: background 0.2s;
+    }
+    .nav-mobile a:hover { background: #f0fff4; color: #2f855a; }
+
+    /* Adaptación del submenú para móvil */
+    .nav-mobile .dropdown:hover .submenu {
+      position: static;
+      box-shadow: none;
+      background: #f0fff4;
+      margin-top: 0.5rem;
+      margin-left: 1rem;
+    }
+
+    /* [Parte 4]: Animación al botón hamburguesa (X y Cambio de color) */
+    .toggle-menu-input:checked + .hamburguesa span {
+      background-color: #e53e3e; /* Cambio de color a rojo al desplegar */
+    }
+    .toggle-menu-input:checked + .hamburguesa span:nth-child(1) {
+      transform: translateY(8px) rotate(45deg); /* Rotación para formar X */
+    }
+    .toggle-menu-input:checked + .hamburguesa span:nth-child(2) {
+      opacity: 0; /* Desaparición de la línea central */
+    }
+    .toggle-menu-input:checked + .hamburguesa span:nth-child(3) {
+      transform: translateY(-8px) rotate(-45deg); /* Rotación para formar X */
+    }
+    
+    /* Mostrar menú móvil al clickear checkbox */
+    .toggle-menu-input:checked ~ .nav-mobile { display: flex; }
+
+    /* Desktop overrides */
+    @media (min-width: 768px) {
+      .cabecera-interior {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .nav { display: flex; } /* [Parte 2]: Mantener visible en escritorio */
+      .hamburguesa { display: none; }
+      .nav-mobile { display: none !important; }
+      
+      .submenu {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        margin-top: 0.5rem;
+      }
+    }
+
+    /* — Hero Section (Adaptada a la nueva identidad) — */
+    .hero {
+      background: linear-gradient(135deg, #276749 0%, #38a169 100%);
+      color: #fff;
+      text-align: center;
+      padding: clamp(3rem, 10vw, 6rem) 1rem;
+    }
+    .hero h1 {
+      font-size: clamp(1.75rem, 5vw, 3.5rem);
+      line-height: 1.2;
+      margin-bottom: 1rem;
+    }
+    .hero p {
+      font-size: clamp(1rem, 2vw, 1.25rem);
+      opacity: 0.95;
+      max-width: 600px;
+      margin: 0 auto 2rem;
+    }
+    .btn-hero {
+      display: inline-block;
+      background: #ffffff;
+      color: #276749;
+      padding: 0.85rem 2rem;
+      border-radius: 8px;
+      font-weight: bold;
+      text-decoration: none;
+      font-size: 1.1rem;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .btn-hero:hover { 
+      transform: translateY(-2px); 
+      box-shadow: 0 4px 15px rgba(0,0,0,0.2); 
+    }
+
+    /* — Sección de Tarjetas — */
+    .seccion { padding: clamp(2rem, 6vw, 5rem) 0; }
+    .seccion-titulo { text-align: center; margin-bottom: 2.5rem; }
+    .seccion-titulo h2 { font-size: clamp(1.5rem, 3vw, 2.25rem); color: #276749; margin-bottom: 0.5rem; }
+    .seccion-titulo p { color: #4a5568; font-size: 1.1rem; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+    @media (min-width: 640px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 1024px) { .grid { grid-template-columns: repeat(3, 1fr); } }
+
+    .tarjeta {
+      background: #ffffff;
+      border: 1px solid #c6f6d5;
+      border-radius: 10px;
+      padding: 1.75rem;
+      transition: box-shadow 0.2s, transform 0.12s;
+      text-align: center;
+    }
+    .tarjeta:hover {
+      box-shadow: 0 10px 25px rgba(47, 133, 90, 0.1);
+      transform: translateY(-4px);
+    }
+    .tarjeta-icono { font-size: 2.5rem; margin-bottom: 1rem; }
+    .tarjeta h3 { font-size: 1.2rem; color: #2d3748; margin-bottom: 0.5rem; }
+    .tarjeta p { color: #4a5568; font-size: 0.95rem; }
+
+    /* — Footer — */
+    .pie {
+      background: #22543d;
+      color: #c6f6d5;
+      text-align: center;
+      padding: 2rem 1rem;
+      font-size: 0.9rem;
+    }
+    .pie a { color: #9ae6b4; text-decoration: none; font-weight: bold; }
+    .pie a:hover { color: #ffffff; text-decoration: underline; }
+  </style>
+</head>
+<body>
+
+  <!-- [Parte 1]: Estructura HTML de la cabecera modificada -->
+  <header class="cabecera">
+    <div class="contenedor cabecera-interior">
+      <a href="/" class="logo">EcoPack</a>
+
+      <!-- Desktop nav -->
+      <nav class="nav" aria-label="Navegación principal">
+        <a href="/">Inicio</a>
+        
+        <!-- [Parte 2]: Implementación de Submenú Responsive sin JS -->
+        <div class="dropdown">
+          <a href="#productos" aria-haspopup="true">Productos ▼</a>
+          <div class="submenu">
+            <a href="#cajas">Cajas Compostables</a>
+            <a href="#bolsas">Bolsas de Almidón</a>
+          </div>
+        </div>
+        
+        <!-- [Parte 2]: Agregar 2 opciones nuevas al menú (Sostenibilidad y Clientes) -->
+        <a href="/sostenibilidad">Sostenibilidad</a>
+        <a href="/clientes">Clientes</a>
+        
+        <a href="/blog">Blog</a>
+        <a href="/contacto">Contacto</a>
+      </nav>
+
+      <!-- [Parte 1]: Checkbox oculto y Botón hamburguesa con 3 span -->
+      <input type="checkbox" id="toggle-menu" class="toggle-menu-input" aria-hidden="true" />
+      <label for="toggle-menu" class="hamburguesa" aria-label="Abrir menú" role="button" tabindex="0">
+        <span></span>
+        <span></span>
+        <span></span>
+      </label>
+
+      <!-- Mobile nav (Aparece con el checkbox) -->
+      <nav class="nav-mobile" aria-label="Navegación móvil">
+        <a href="/">Inicio</a>
+        
+        <div class="dropdown">
+          <a href="#productos">Productos ▼</a>
+          <div class="submenu">
+            <a href="#cajas">Cajas Compostables</a>
+            <a href="#bolsas">Bolsas de Almidón</a>
+          </div>
+        </div>
+        
+        <a href="/sostenibilidad">Sostenibilidad</a>
+        <a href="/clientes">Clientes</a>
+        <a href="/blog">Blog</a>
+        <a href="/contacto">Contacto</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="contenedor">
+      <h1>Empaques que cuidan el planeta</h1>
+      <p>Soluciones de embalaje 100% biodegradables para empresas responsables. Protege tus productos y el futuro de todos.</p>
+      <a href="#" class="btn-hero">Ver Catálogo</a>
+    </div>
+  </section>
+
+  <!-- Servicios / Valores (Tema modificado) -->
+  <section class="seccion">
+    <div class="contenedor">
+      <div class="seccion-titulo">
+        <h2>¿Por qué elegir EcoPack?</h2>
+        <p>Innovación sostenible para tu logística</p>
+      </div>
+
+      <div class="grid">
+        <article class="tarjeta">
+          <div class="tarjeta-icono">🌱</div>
+          <h3>100% Biodegradable</h3>
+          <p>Nuestros materiales se reintegran a la naturaleza en menos de 180 días sin dejar residuos tóxicos.</p>
+        </article>
+
+        <article class="tarjeta">
+          <div class="tarjeta-icono">📦</div>
+          <h3>Alta Resistencia</h3>
+          <p>Diseño estructural avanzado que garantiza la máxima protección durante los envíos más exigentes.</p>
+        </article>
+
+        <article class="tarjeta">
+          <div class="tarjeta-icono">♻️</div>
+          <h3>Economía Circular</h3>
+          <p>Fabricados con materias primas recicladas y procesos impulsados por energías renovables.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="pie">
+    <div class="contenedor">
+      <p>© 2026 EcoPack. Por un futuro más verde.
+        <a href="#">Política de Privacidad</a> | <a href="#">Impacto Ambiental</a>
+      </p>
+    </div>
+  </footer>
+
+</body>
+</html>
